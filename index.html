@@ -1,1 +1,312 @@
- 每一天都是快樂的一天
+
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>12星座探索指南</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  font-family:"Noto Sans TC",Arial,sans-serif;
+  background:#0b1020;color:#f4f1ff;
+  line-height:1.8;
+}
+header{
+  text-align:center;padding:75px 20px 55px;
+  background:radial-gradient(circle at 50% 20%,#493878,#15152e 55%,#0b1020);
+}
+header h1{font-size:38px;letter-spacing:5px}
+header p{color:#c5badf;margin-top:12px}
+.container{max-width:1150px;margin:auto;padding:35px 20px}
+.section-title{text-align:center;margin:30px 0}
+.section-title h2{font-size:27px}
+.section-title p{color:#aaa0c4;font-size:14px}
+.filters{
+ display:flex;justify-content:center;gap:10px;
+ flex-wrap:wrap;margin:25px 0;
+}
+.filters button{
+ padding:9px 18px;border:1px solid #65558e;
+ background:#1a1933;color:#ddd1ff;
+ border-radius:30px;cursor:pointer;
+}
+.filters button.active,.filters button:hover{
+ background:#8666c9;color:white;
+}
+.grid{
+ display:grid;grid-template-columns:repeat(auto-fit,minmax(245px,1fr));
+ gap:20px;
+}
+.card{
+ background:linear-gradient(145deg,#201e3d,#14182d);
+ border:1px solid #393356;border-radius:18px;
+ padding:24px;cursor:pointer;transition:.25s;
+}
+.card:hover{
+ transform:translateY(-6px);
+ border-color:#a68bea;
+ box-shadow:0 10px 30px #0005;
+}
+.symbol{font-size:43px;text-align:center;margin-bottom:8px}
+.card h3{text-align:center;font-size:22px}
+.date{text-align:center;color:#b7a5e5;font-size:13px}
+.tag{
+ display:inline-block;background:#40345f;
+ color:#d8caff;border-radius:20px;
+ padding:3px 12px;font-size:12px;margin-top:12px
+}
+.card p{font-size:14px;color:#c5c0d5;margin-top:13px}
+.card .more{text-align:center;color:#b69aff;margin-top:15px;font-size:13px}
+.detail{
+ display:none;position:fixed;inset:0;
+ background:#000b;z-index:10;
+ align-items:center;justify-content:center;padding:15px;
+}
+.detail.show{display:flex}
+.detail-content{
+ width:100%;max-width:600px;max-height:90vh;
+ overflow:auto;background:#1c1a35;
+ border:1px solid #7865a8;border-radius:20px;padding:30px;
+}
+.close{float:right;background:none;border:0;color:white;font-size:27px;cursor:pointer}
+.detail-content h2{font-size:30px;margin:10px 0}
+.detail-content h3{margin-top:18px;color:#c4aaff}
+.detail-content p{color:#ddd7ed;margin-top:5px}
+footer{text-align:center;padding:40px;color:#77718e;font-size:13px}
+@media(max-width:600px){
+ header h1{font-size:27px}
+ .container{padding:20px 15px}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div style="font-size:38px">✦ ✧ ☾ ✧ ✦</div>
+  <h1>12 星座探索指南</h1>
+  <p>Discover Your Zodiac · 探索星象與自我</p>
+  <p>認識十二星座的個性、愛情、優勢與潛在特質</p>
+</header>
+
+<main class="container">
+ <div class="section-title">
+  <h2>✧ 十二星座介紹 ✧</h2>
+  <p>點擊星座卡片，探索更完整的星座個性</p>
+ </div>
+
+ <div class="filters">
+  <button class="active" onclick="filterZodiac('全部',this)">全部星座</button>
+  <button onclick="filterZodiac('火象',this)">🔥 火象</button>
+  <button onclick="filterZodiac('土象',this)">🌱 土象</button>
+  <button onclick="filterZodiac('風象',this)">💨 風象</button>
+  <button onclick="filterZodiac('水象',this)">💧 水象</button>
+ </div>
+
+ <div class="grid" id="zodiacGrid"></div>
+</main>
+
+<div class="detail" id="detail" onclick="closeOutside(event)">
+ <div class="detail-content">
+  <button class="close" onclick="closeDetail()">×</button>
+  <div id="detailBody"></div>
+ </div>
+</div>
+
+<footer>
+  12 Zodiac Signs · 星座探索指南<br>
+  星座性格屬於文化與占星觀點，並非科學人格測驗。
+</footer>
+
+<script>
+const zodiac = [
+{
+ name:"牡羊座",en:"Aries",symbol:"♈",date:"3/21－4/19",
+ element:"火象",planet:"火星",mode:"基本宮",
+ intro:"熱情、勇敢、充滿行動力，是天生的開創者。",
+ personality:"牡羊座擁有強烈的行動力與競爭精神，想到什麼就勇於嘗試，不喜歡拖泥帶水。他們充滿熱情，喜歡挑戰，也希望在人群中展現自己的能力。",
+ love:"喜歡直接、熱烈的感情，愛上一個人時通常相當主動。重視新鮮感與互動。",
+ strength:"勇敢、積極、坦率、有領導力。",
+ weakness:"急躁、衝動、缺乏耐心，有時容易忽略他人感受。",
+ career:"創業、業務、管理、運動、企劃與需要快速決策的工作。",
+ advice:"學習放慢腳步，聆聽不同意見，讓熱情轉化為長期穩定的成果。"
+},
+{
+ name:"金牛座",en:"Taurus",symbol:"♉",date:"4/20－5/20",
+ element:"土象",planet:"金星",mode:"固定宮",
+ intro:"穩定、務實、重視生活品質與安全感。",
+ personality:"金牛座重視實際與穩定，做事有耐心，喜歡循序漸進。他們對美食、藝術、舒適生活有一定追求，也非常珍惜自己重視的人事物。",
+ love:"慢熱而專情，需要時間建立信任。重視陪伴、承諾與實際行動。",
+ strength:"可靠、耐心、忠誠、有責任感。",
+ weakness:"固執、缺乏彈性，有時容易過度追求舒適。",
+ career:"金融、會計、設計、餐飲、藝術與資產管理。",
+ advice:"適度接受改變，不要因為害怕失去安全感而錯過新的可能。"
+},
+{
+ name:"雙子座",en:"Gemini",symbol:"♊",date:"5/21－6/20",
+ element:"風象",planet:"水星",mode:"變動宮",
+ intro:"聰明、好奇、善於溝通，擁有靈活的思考能力。",
+ personality:"雙子座喜歡接觸新資訊，擁有豐富的好奇心與表達能力。他們思考敏捷，擅長交流，也容易在不同興趣之間切換。",
+ love:"重視心靈交流與有趣的互動，需要自由和新鮮感。",
+ strength:"反應快、善溝通、適應力強、學習能力佳。",
+ weakness:"容易分心、想法多變，有時缺乏持續性。",
+ career:"媒體、行銷、教育、科技、文字工作與公關。",
+ advice:"培養專注力，選擇真正重要的目標並持續投入。"
+},
+{
+ name:"巨蟹座",en:"Cancer",symbol:"♋",date:"6/21－7/22",
+ element:"水象",planet:"月亮",mode:"基本宮",
+ intro:"溫柔、敏感、重視家庭與情感連結。",
+ personality:"巨蟹座情感細膩，擁有很強的同理心，容易察覺周遭人的情緒。他們重視歸屬感，對親近的人非常照顧，也需要安全與信任。",
+ love:"深情、專一，重視情感安全感與長久陪伴。",
+ strength:"體貼、善良、有同理心、保護欲強。",
+ weakness:"容易想太多、敏感、情緒容易受到關係影響。",
+ career:"教育、照護、心理諮詢、餐飲、服務與人力資源。",
+ advice:"照顧別人的同時，也要記得照顧自己的情緒與需求。"
+},
+{
+ name:"獅子座",en:"Leo",symbol:"♌",date:"7/23－8/22",
+ element:"火象",planet:"太陽",mode:"固定宮",
+ intro:"自信、熱情、有魅力，天生擁有領導氣質。",
+ personality:"獅子座喜歡展現自我，重視尊嚴與成就感。他們通常具有感染力，希望受到肯定，也願意為自己在乎的人付出。",
+ love:"浪漫、大方、熱情，希望獲得重視與真誠的欣賞。",
+ strength:"自信、慷慨、領導力、創造力。",
+ weakness:"自尊心強、好面子，有時容易固執。",
+ career:"管理、表演、創業、品牌、公關與領導職位。",
+ advice:"真正的自信不需要時時證明自己，也要學會欣賞別人的光芒。"
+},
+{
+ name:"處女座",en:"Virgo",symbol:"♍",date:"8/23－9/22",
+ element:"土象",planet:"水星",mode:"變動宮",
+ intro:"理性、細心、追求完美，擅長分析與整理。",
+ personality:"處女座重視細節，擅長觀察與分析，做事講求效率與品質。他們習慣先思考再行動，希望每件事情都能達到理想標準。",
+ love:"透過細節與實際行動表達關心，重視信任與穩定。",
+ strength:"細心、理性、有條理、負責任。",
+ weakness:"容易焦慮、過度挑剔，對自己要求太高。",
+ career:"工程、資訊、醫療、研究、行政、數據分析。",
+ advice:"不必追求每件事都完美，允許自己在過程中慢慢成長。"
+},
+{
+ name:"天秤座",en:"Libra",symbol:"♎",date:"9/23－10/22",
+ element:"風象",planet:"金星",mode:"基本宮",
+ intro:"優雅、重視公平，擅長人際互動與協調。",
+ personality:"天秤座重視和諧與平衡，擁有良好的社交能力。他們欣賞美感，善於站在不同角度思考，也很在意人際關係中的公平。",
+ love:"追求平等、浪漫與良好的溝通，希望雙方互相尊重。",
+ strength:"親和力、審美能力、協調力、公平。",
+ weakness:"容易猶豫、害怕衝突，有時過度在意他人看法。",
+ career:"設計、法律、公關、外交、諮詢與人資。",
+ advice:"不要為了維持表面和諧，而忽略自己的真實想法。"
+},
+{
+ name:"天蠍座",en:"Scorpio",symbol:"♏",date:"10/23－11/21",
+ element:"水象",planet:"冥王星（傳統：火星）",mode:"固定宮",
+ intro:"深沉、敏銳、專注，擁有強烈的情感與洞察力。",
+ personality:"天蠍座擅長觀察，對人事物有深入探索的渴望。他們不輕易展現內心，但對於真正重視的事情非常投入，擁有強烈的意志力。",
+ love:"感情深刻且重視忠誠，需要信任、坦誠與深度連結。",
+ strength:"洞察力、毅力、專注、忠誠。",
+ weakness:"容易猜疑、控制欲較強，有時不容易放下過去。",
+ career:"研究、心理、金融、調查、醫療與策略規劃。",
+ advice:"學會信任，也練習放下無法控制的事情，讓自己更加自由。"
+},
+{
+ name:"射手座",en:"Sagittarius",symbol:"♐",date:"11/22－12/21",
+ element:"火象",planet:"木星",mode:"變動宮",
+ intro:"樂觀、自由、熱愛探索，追求生命中的可能性。",
+ personality:"射手座喜歡冒險與學習，對未知世界充滿熱情。他們思想開放，重視自由，喜歡透過旅行、閱讀與體驗擴展人生視野。",
+ love:"喜歡自在、坦誠的關係，希望伴侶能一起成長與探索。",
+ strength:"樂觀、直率、獨立、富有理想。",
+ weakness:"容易衝動、缺乏耐性，有時不夠細膩。",
+ career:"旅遊、教育、國際事務、出版、行銷與創業。",
+ advice:"自由與責任可以並存，記得為自己的承諾負責。"
+},
+{
+ name:"摩羯座",en:"Capricorn",symbol:"♑",date:"12/22－1/19",
+ element:"土象",planet:"土星",mode:"基本宮",
+ intro:"成熟、務實、有野心，重視目標與長期成果。",
+ personality:"摩羯座擁有高度責任感，擅長規劃與執行。他們通常不急於表現，而是透過長期努力建立自己的實力與地位。",
+ love:"慢熱而謹慎，重視承諾與未來規劃，習慣用行動表達愛。",
+ strength:"自律、堅毅、可靠、有規劃能力。",
+ weakness:"容易壓抑情緒、工作優先，有時過於嚴肅。",
+ career:"管理、金融、工程、企業經營、行政與專業技術。",
+ advice:"成功不只有工作成果，也包括生活中的幸福與情感連結。"
+},
+{
+ name:"水瓶座",en:"Aquarius",symbol:"♒",date:"1/20－2/18",
+ element:"風象",planet:"天王星（傳統：土星）",mode:"固定宮",
+ intro:"獨立、創新、理性，擁有獨特的思考方式。",
+ personality:"水瓶座喜歡創新與突破傳統，對新科技、社會議題與不同觀點充滿興趣。他們重視個人空間，習慣以理性角度思考問題。",
+ love:"重視精神交流與個人自由，喜歡像朋友般平等相處。",
+ strength:"創意、獨立、理性、開放。",
+ weakness:"有時顯得疏離、固執，不容易表達情緒。",
+ career:"科技、AI、研究、設計、社會創新與新創產業。",
+ advice:"理性之外，也要學習理解和表達自己的情感。"
+},
+{
+ name:"雙魚座",en:"Pisces",symbol:"♓",date:"2/19－3/20",
+ element:"水象",planet:"海王星（傳統：木星）",mode:"變動宮",
+ intro:"浪漫、富有想像力，擁有細膩的感受力。",
+ personality:"雙魚座感受力豐富，容易理解別人的情緒，也具有藝術與想像天賦。他們對世界抱持理想，希望人與人之間能有更多溫柔與理解。",
+ love:"浪漫、感性、重視心靈連結，容易深深投入一段關係。",
+ strength:"同理心、創造力、溫柔、直覺。",
+ weakness:"容易心軟、逃避現實，有時界線不夠清楚。",
+ career:"藝術、音樂、設計、影像、心理與助人工作。",
+ advice:"保持溫柔的同時，也要建立界線，保護自己的內心。"
+}
+];
+
+const grid=document.getElementById("zodiacGrid");
+
+function render(data){
+ grid.innerHTML="";
+ data.forEach((z)=>{
+ const i=zodiac.indexOf(z);
+ grid.innerHTML+=`
+ <div class="card" onclick="showDetail(${i})">
+  <div class="symbol">${z.symbol}</div>
+  <h3>${z.name}</h3>
+  <div class="date">${z.en} · ${z.date}</div>
+  <div style="text-align:center"><span class="tag">${z.element}</span></div>
+  <p>${z.intro}</p>
+  <div class="more">探索完整星座介紹 →</div>
+ </div>`;
+ });
+}
+
+function filterZodiac(type,btn){
+ document.querySelectorAll(".filters button").forEach(b=>b.classList.remove("active"));
+ btn.classList.add("active");
+ render(type==="全部"?zodiac:zodiac.filter(z=>z.element===type));
+}
+
+function showDetail(i){
+ const z=zodiac[i];
+ document.getElementById("detailBody").innerHTML=`
+ <div style="font-size:60px;text-align:center">${z.symbol}</div>
+ <h2 style="text-align:center">${z.name} ${z.en}</h2>
+ <p style="text-align:center">${z.date} · ${z.element} · ${z.mode}</p>
+ <h3>✦ 星座基本資料</h3>
+ <p>元素：${z.element}</p>
+ <p>守護星：${z.planet}</p>
+ <h3>✦ 性格介紹</h3><p>${z.personality}</p>
+ <h3>♡ 愛情觀</h3><p>${z.love}</p>
+ <h3>✧ 性格優點</h3><p>${z.strength}</p>
+ <h3>✧ 潛在缺點</h3><p>${z.weakness}</p>
+ <h3>✦ 適合發展的職業</h3><p>${z.career}</p>
+ <h3>☾ 成長建議</h3><p>${z.advice}</p>
+ `;
+ document.getElementById("detail").classList.add("show");
+}
+
+function closeDetail(){
+ document.getElementById("detail").classList.remove("show");
+}
+function closeOutside(e){
+ if(e.target.id==="detail")closeDetail();
+}
+document.addEventListener("keydown",e=>{
+ if(e.key==="Escape")closeDetail();
+});
+render(zodiac);
+</script>
+</body>
+</html>
